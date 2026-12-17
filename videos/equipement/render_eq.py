@@ -56,29 +56,41 @@ def add(t0, t1, img, cx, cy, anim='pop'):
 T = lambda i: CUTS[i] / FPS
 ENDV = TL['voice_end']
 
-# accroche frame 0
-add(0, T(1), text_img([("TU ROULES AVEC", anton(104), WHITE), ("JUSTE UN CASQUE ?", anton(150), YEL)]), 540, 470, 'none')
-add(c(2.69), T(1), sticker("REGARDE ÇA", 110, RED, -5), 540, 1150)
-add(T(1), T(2), text_img([("2 ÉQUIPEMENTS", anton(150), YEL), ("OBLIGATOIRES", anton(140), WHITE)]), 540, 470)
-add(c(5.42), T(4), icon_card(None, "CASQUE HOMOLOGUÉ", "Norme ECE 22.05 ou 22.06", "OBLIGATOIRE"), 540, 950)
-add(c(6.78) + 0.6, T(4), sticker("135 € + 3 POINTS", 110, RED, -5), 540, 1200)
-add(c(9.38), T(6), icon_card(ICON('gloves_3d.png', 170), "GANTS CE", "Norme EN 13594", "OBLIGATOIRE"), 540, 950)
-add(c(10.32) + 0.5, T(6), sticker("68 € + 1 POINT", 110, RED, -5), 540, 1200)
-add(c(13.90), T(8), icon_card(ICON('safety_vest_3d.png', 170), "GILET HAUTE VISI.", "Sur toi, à enfiler si arrêt", "À AVOIR SUR SOI", (240, 130, 0, 255)), 540, 950)
-add(c(18.45), T(10), text_img([("PAS OBLIGATOIRE...", anton(120), WHITE)]), 540, 430)
-add(c(19.31) + 0.4, T(10), text_img([("MAIS VITAL", anton(190), YEL)]), 540, 950)
-CL = checklist_frames()
+SC = lambda im, f: im.resize((int(im.width * f), int(im.height * f)), Image.LANCZOS)
+CARD_Y = 1110      # zone torse / bas : jamais sur le visage
+TOP_Y = 330        # bandeau haut, plans rushs uniquement
+STK_Y = 1290
+# accroche frame 0 (plan avatar -> zone torse)
+add(0, T(1), text_img([("TU ROULES AVEC", anton(84), WHITE), ("JUSTE UN CASQUE ?", anton(118), YEL)]), 540, 1080, 'none')
+# G2 boutique (rush)
+add(T(1), T(2), text_img([("2 ÉQUIPEMENTS OBLIGATOIRES", anton(92), YEL)], maxw=980), 540, TOP_Y)
+# G3 casque
+add(c(5.42), T(4), SC(icon_card(None, "CASQUE HOMOLOGUÉ", "Norme ECE 22.05 ou 22.06", "OBLIGATOIRE"), 0.78), 540, CARD_Y)
+add(c(6.78) + 0.6, T(4), sticker("135 € + 3 POINTS", 84, RED, -4), 540, STK_Y)
+# G4 gants (rush POV)
+add(c(9.38), T(6), SC(icon_card(ICON('gloves_3d.png', 170), "GANTS CE", "Norme EN 13594", "OBLIGATOIRE"), 0.78), 540, CARD_Y)
+add(c(10.32) + 0.5, T(6), sticker("68 € + 1 POINT", 84, RED, -4), 540, STK_Y)
+# G5 gilet (avatar)
+add(c(13.90), T(8), SC(icon_card(ICON('safety_vest_3d.png', 170), "GILET HAUTE VISI.", "Sur toi, à enfiler si arrêt", "À AVOIR SUR SOI", (240, 130, 0, 255)), 0.78), 540, CARD_Y)
+# G6 (avatar) : textes successifs, zone torse
+add(c(18.45), c(19.31) + 0.4, text_img([("PAS OBLIGATOIRE...", anton(100), WHITE)]), 540, CARD_Y)
+add(c(19.31) + 0.4, T(10), text_img([("MAIS VITAL", anton(140), YEL)]), 540, CARD_Y)
+# G7 checklist (rushs photos) : bandeau haut, compact
+CL = [SC(im, 0.72) for im in checklist_frames()]
 ck = [c(21.91), c(23.45) + 0.85, c(25.15) + 0.15, c(26.52) + 0.25]
 for j in range(4):
-    add(ck[j], (ck[j + 1] if j < 3 else T(13)), CL[j + 1], 540, 830, 'pop' if j == 0 else 'none')
-add(c(27.67), T(14), icon_card(ICON('shield_3d.png', 170), "GILET AIRBAG", "Se gonfle en une fraction de s.", "NIVEAU SUPÉRIEUR", (40, 110, 220, 255)), 540, 950)
-add(c(29.91), T(15), text_img([("LE CASQUE", anton(130), WHITE), ("= TA TÊTE", anton(130), YEL)]), 540, 470)
-add(c(31.36), T(15), card([("L'ÉQUIPEMENT", mont(70, 'Black'), BLACK), ("= TOUT LE RESTE", mont(80, 'Black'), RED)]), 540, 1050)
-add(c(33.58), T(16), sticker("ABONNE-TOI", 120, RED, -4), 540, 1150)
+    add(ck[j], (ck[j + 1] if j < 3 else T(13)), CL[j + 1], 540, 470, 'pop' if j == 0 else 'none')
+# G8 airbag (avatar)
+add(c(27.67), T(14), SC(icon_card(ICON('shield_3d.png', 170), "GILET AIRBAG", "Se gonfle en une fraction de s.", "NIVEAU SUPÉRIEUR", (40, 110, 220, 255)), 0.78), 540, CARD_Y)
+# G9 POV route (rush)
+add(c(29.91), T(15), text_img([("LE CASQUE = TA TÊTE", anton(96), YEL)], maxw=980), 540, TOP_Y)
+add(c(31.36), T(15), SC(card([("L'ÉQUIPEMENT", mont(70, 'Black'), BLACK), ("= TOUT LE RESTE", mont(80, 'Black'), RED)]), 0.75), 540, CARD_Y)
+# G10 avatar + fin
+add(c(33.58), T(16), sticker("ABONNE-TOI", 90, RED, -4), 540, CARD_Y)
 add(T(16), T(17), sticker("ABONNE-TOI", 110, RED, 0), 540, 1420)
 
 # sous-titres mot a mot
-SUBF = mont(64, 'Black')
+SUBF = mont(56, 'Black')
 groups = []; cur = []
 for i, w in enumerate(WORDS):
     cur.append(i)
@@ -97,7 +109,7 @@ def sub_img(g, active):
     sub_cache[key] = im; return im
 gspan = [(WORDS[g[0]][0], (WORDS[g[-1]][1] if j == len(groups) - 1 else max(WORDS[g[-1]][1], WORDS[groups[j + 1][0]][0])), g) for j, g in enumerate(groups)]
 
-LOGO = logo_small(120)
+LOGO = logo_small(96)
 def scale_for(t, t0, anim):
     dt = t - t0
     if anim == 'none': return 1.0 + 0.06 * max(0, 1 - dt / 0.25)
@@ -115,7 +127,7 @@ dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', Q + 'bg.mp4', '-f', 'rawv
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                         '-i', Q + 'voice.wav', '-filter_complex', f'[0:v]setpts=PTS/{SPEED}[v];[1:a]atempo={SPEED},apad[a]',
                         '-map', '[v]', '-map', '[a]', '-r', '30', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
-                        '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', Q + 'equipement_v4.mp4'], stdin=subprocess.PIPE)
+                        '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', Q + 'equipement_v5.mp4'], stdin=subprocess.PIPE)
 fsz = W * H * 3
 for n in range(TOTAL):
     raw = dec.stdout.read(fsz)
@@ -136,9 +148,9 @@ for n in range(TOTAL):
     for (g0, g1, g) in gspan:
         if g0 <= t < g1:
             act = max([i for i in g if WORDS[i][0] <= t] or [g[0]])
-            im = sub_img(g, act); fr.alpha_composite(im, ((W - im.width) // 2, 1440)); break
+            im = sub_img(g, act); fr.alpha_composite(im, ((W - im.width) // 2, 1430)); break
     if sh < len(CUTS) - 2:
-        fr.alpha_composite(LOGO, (36, 150))
+        fr.alpha_composite(LOGO, (30, 140))
         d = ImageDraw.Draw(fr)
         d.rectangle((0, 0, W, 12), fill=(0, 0, 0, 255)); d.rectangle((0, 0, int(W * (n + 1) / TOTAL), 12), fill=YEL)
     enc.stdin.write(fr.convert('RGB').tobytes())
