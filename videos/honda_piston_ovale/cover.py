@@ -44,3 +44,22 @@ make([("THE ONLY BIKE", anton(130), WHITE),("WITH OVAL", anton(150), YEL),("PIST
 from PIL import Image as I
 a=I.open('cover_FR.jpg').resize((540,960)); b=I.open('cover_EN.jpg').resize((540,960))
 o=I.new('RGB',(1080,960)); o.paste(a,(0,0)); o.paste(b,(540,0)); o.save('cover_check.jpg')
+
+# version bilingue : anglais en gros, francais en dessous
+def make_bi(out):
+    im=base()
+    t=text_img([("THE ONLY BIKE", anton(120), WHITE),("WITH OVAL PISTONS", anton(130), YEL)], maxw=1000, stroke=10)
+    im.alpha_composite(t,((W-t.width)//2,230))
+    f=text_img([("La seule moto aux pistons ovales", mont(54,'Black'), WHITE)], maxw=980, stroke=7)
+    im.alpha_composite(f,((W-f.width)//2,230+t.height-10))
+    ins=piston_inset(); im.alpha_composite(ins,(W-ins.width-40,800))
+    d=ImageDraw.Draw(im); arrow(d,640,1040,520,1120)
+    st=sticker("8 VALVES · 8 SOUPAPES",64,RED,-5); im.alpha_composite(st,(W-st.width-30, 800+ins.height-40))
+    b=text_img([("HONDA NR750", anton(120), WHITE),("1 PISTON = 2 CON-RODS", anton(76), YEL)], maxw=980, stroke=9)
+    im.alpha_composite(b,((W-b.width)//2,1420))
+    f2=text_img([("1 piston = 2 bielles", mont(50,'Black'), WHITE)], maxw=980, stroke=7)
+    im.alpha_composite(f2,((W-f2.width)//2,1420+b.height-10))
+    im.alpha_composite(logo_small(120),(40,90))
+    im.convert('RGB').save(out,quality=95)
+make_bi('cover_FR_EN.jpg')
+I.open('cover_FR_EN.jpg').resize((540,960)).save('cover_bi_check.jpg')
