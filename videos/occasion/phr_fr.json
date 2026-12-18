@@ -1,0 +1,72 @@
+[
+{
+"t0": 0.0,
+"t1": 1.434,
+"txt": "Vous achetez une moto d'occasion ?"
+},
+{
+"t0": 1.674,
+"t1": 3.478,
+"txt": "Vérifiez ces cinq points avant de payer."
+},
+{
+"t0": 3.814,
+"t1": 4.779,
+"txt": "Un : les papiers."
+},
+{
+"t0": 4.99,
+"t1": 7.514,
+"txt": "Le nom sur la carte grise doit être celui du vendeur."
+},
+{
+"t0": 7.851,
+"t1": 9.024,
+"txt": "Deux : le moteur."
+},
+{
+"t0": 9.236,
+"t1": 12.347,
+"txt": "Exigez-le froid : un moteur déjà chaud peut cacher un défaut."
+},
+{
+"t0": 12.684,
+"t1": 14.274,
+"txt": "Trois : la chaîne et les pignons."
+},
+{
+"t0": 14.486,
+"t1": 15.135,
+"txt": "Dents pointues ?"
+},
+{
+"t0": 15.327,
+"t1": 16.218,
+"txt": "Tout est à changer."
+},
+{
+"t0": 16.555,
+"t1": 17.658,
+"txt": "Quatre : les pneus."
+},
+{
+"t0": 17.869,
+"t1": 20.588,
+"txt": "Regardez la date : plus de cinq ans, on remplace."
+},
+{
+"t0": 20.924,
+"t1": 23.848,
+"txt": "Cinq : les traces de chute, sur les leviers et les rétros."
+},
+{
+"t0": 24.185,
+"t1": 26.049,
+"txt": "Et vous, que vérifiez-vous en premier ?"
+},
+{
+"t0": 26.241,
+"t1": 27.447,
+"txt": "Dites-le en commentaire !"
+}
+]
