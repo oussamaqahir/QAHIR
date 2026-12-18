@@ -114,9 +114,9 @@ window.renderFrame = (id, t, dur) => {
     if (p > 0.45) { const crank = add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, L + 3, 32), steel)); crank.rotation.z = Math.PI / 2; crank.position.y = -2.8; }
     const k = ease((p - 0.4) / 0.4);
     camera.position.set(Math.sin(0.5 - k * 0.3) * (11 + k * 5), 9 - k * 6.0, Math.cos(0.5 - k * 0.3) * (8 + k * 8)); camera.lookAt(0, k * -0.3 + 1.6, 0);
-  } else if (id === 'merge' || id === 'fail') { // 8 ronds -> 4 ovales qui pompent
+  } else if (id === 'merge' || id === 'fail' || id === 'four') { // 8 ronds -> 4 ovales qui pompent
     const slow = id === 'fail' ? Math.max(0, 1 - p * 1.4) : 1;
-    const m = id === 'fail' ? 1 : ease((p - 0.25) / 0.35);
+    const m = (id === 'fail' || id === 'four') ? 1 : ease((p - 0.25) / 0.35);
     for (let gi = 0; gi < 4; gi++) {
       const cx = (gi % 2 - 0.5) * 5.2, cz = (Math.floor(gi / 2) - 0.5) * 3.4;
       const theta = (id === 'fail' ? 9 * 1.0 + t * 7 * slow : t * 7) + gi * Math.PI / 2;
@@ -125,7 +125,7 @@ window.renderFrame = (id, t, dur) => {
         for (const s of [-1, 1]) { const a = add(makePiston(0, 4)); a.position.set(cx + s * (1.25 - 0.25 * m), py, cz); }
       } else { const o = add(makePiston(2.0, 8)); o.position.set(cx, py, cz); }
     }
-    const k = id === 'fail' ? 1 : ease(p);
+    const k = id === 'fail' ? 1 : id === 'four' ? 0.6 + 0.4 * p : ease(p);
     camera.position.set(-2 + 2 * k, 24 - 2 * k, 31 - 2 * k); camera.lookAt(0, 0.6, 0);
   } else if (id === 'hero') {    // gros plan heroique ovale + bielles
     const theta = t * 3.2; const py = pistonY(theta) - 0.6;
