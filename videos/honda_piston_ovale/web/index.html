@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07080c);
+scene.fog = new THREE.Fog(0x07080c, 22, 60);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 100);
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4, 8, 6); scene.add(key);
+const rim = new THREE.PointLight(0xff7a1a, 160, 30); rim.position.set(-5, 3, -4); scene.add(rim);
+const fill = new THREE.PointLight(0x3a6bff, 90, 30); fill.position.set(6, -1, -3); scene.add(fill);
+scene.add(new THREE.AmbientLight(0xffffff, 0.15));
+
+// sol discret
+const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshStandardMaterial({ color: 0x0d0f14, metalness: 0.6, roughness: 0.45 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -4.6; scene.add(floor);
+
+const alu = new THREE.MeshStandardMaterial({ color: 0xd2d6dc, metalness: 1, roughness: 0.26 });
+const groove = new THREE.MeshStandardMaterial({ color: 0x2a2d33, metalness: 1, roughness: 0.5 });
+const steel = new THREE.MeshStandardMaterial({ color: 0x6d737c, metalness: 1, roughness: 0.32 });
+const vIn = new THREE.MeshStandardMaterial({ color: 0x6fa8ff, metalness: 0.9, roughness: 0.25, emissive: 0x0a2a66, emissiveIntensity: 0.6 });
+const vEx = new THREE.MeshStandardMaterial({ color: 0xff9a3c, metalness: 0.9, roughness: 0.25, emissive: 0x662200, emissiveIntensity: 0.6 });
+
+const R = 1, PH = 1.5;
+function stadium(L, r) {
+  const s = new THREE.Shape(); const h = L / 2;
+  s.moveTo(-h, -r); s.lineTo(h, -r); s.absarc(h, 0, r, -Math.PI / 2, Math.PI / 2, false);
+  s.lineTo(-h, r); s.absarc(-h, 0, r, Math.PI / 2, 3 * Math.PI / 2, false); return s;
+}
+function extr(L, r, depth, bevel) {
+  const g = new THREE.ExtrudeGeometry(stadium(L, r), { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 48 });
+  g.rotateX(-Math.PI / 2); return g;   // extrusion vers +y
+}
+// piston : groupe reconstruit selon L
+function makePiston(L, nValves) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(extr(L, R, PH, 0.07), alu); g.add(body);
+  for (const y of [PH - 0.28, PH - 0.46, PH - 0.64]) {
+    const ring = new THREE.Mesh(extr(L, R + 0.078, 0.05, 0), groove); ring.position.y = y; g.add(ring);
+  }
+  // soupapes
+  const pos = [];
+  if (nValves === 4) { for (const x of [-0.42, 0.42]) for (const z of [-0.42, 0.42]) pos.push([x, z]); }
+  else { const n = 4; for (let i = 0; i < n; i++) for (const z of [-0.45, 0.45]) pos.push([-L / 2 - 0.3 + i * (L + 0.6) / (n - 1), z]); }
+  const vr = nValves === 4 ? 0.3 : 0.24;
+  for (const [x, z] of pos) {
+    const m = z < 0 ? vIn : vEx;
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(vr, vr * 0.8, 0.07, 40), m); head.position.set(x, PH + 0.11, z); g.add(head);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.5, 16), steel); stem.position.set(x, PH + 0.86, z); g.add(stem);
+    const spring = new THREE.Mesh(new THREE.TorusKnotGeometry(0.12, 0.025, 60, 6, 9, 1), steel); spring.scale.set(1, 1, 3.2); spring.rotation.x = Math.PI / 2; spring.position.set(x, PH + 1.25, z); g.add(spring);
+  }
+  g.userData.L = L; return g;
+}
+// bielles + vilebrequin
+function makeRods(L, two) {
+  const g = new THREE.Group(); const xs = two ? [-L / 2 * 0.75 - 0.15, L / 2 * 0.75 + 0.15] : [0];
+  for (const x of xs) {
+    const rod = new THREE.Mesh(new THREE.BoxGeometry(0.26, 2.6, 0.18), steel); rod.position.x = x; rod.userData.rod = true; g.add(rod);
+    const eye = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.07, 16, 32), steel); eye.position.x = x; eye.userData.eye = true; g.add(eye);
+  }
+  return g;
+}
+function disposeGroup(g) { g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+
+let objs = [];
+function clear() { for (const o of objs) { scene.remove(o); disposeGroup(o); } objs = []; }
+function add(o) { scene.add(o); objs.push(o); return o; }
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+function pistonY(theta, r = 0.55, l = 2.2) { return r * Math.cos(theta) + Math.sqrt(l * l - (r * Math.sin(theta)) ** 2) - l; }
+function placeRods(rods, py, theta, r = 0.55) {
+  const cy = -2.8, pin = py + 0.35;
+  rods.children.forEach(o => {
+    const bx = o.userData.base ?? (o.userData.base = o.position.x);
+    const cx = bx + r * Math.sin(theta), cyy = cy + r * Math.cos(theta);
+    if (o.userData.rod) { const dx = cx - bx, dy = pin - cyy; o.scale.y = Math.hypot(dx, dy) / 2.6; o.position.set((bx + cx) / 2, (pin + cyy) / 2, 0); o.rotation.z = Math.atan2(dx, dy); }
+    if (o.userData.eye) o.position.set(cx, cyy, 0);
+  });
+}
+
+// ---- scenes ----
+window.renderFrame = (id, t, dur) => {
+  clear();
+  const p = t / dur;
+  if (id === 'morph') {          // rond -> ovale, rotation
+    const L = 1.7 * ease((p - 0.15) / 0.6);
+    const pis = add(makePiston(L, L > 0.85 ? 8 : 4)); pis.position.y = -0.6;
+    pis.rotation.y = 0.6 + t * 0.9;
+    camera.position.set(0, 4.2, 15.5 - p * 1.5); camera.lookAt(0, 1.6, 0);
+  } else if (id === 'round4') {  // piston rond 4 soupapes, vue plongeante
+    const pis = add(makePiston(0, 4)); pis.position.y = -0.6; pis.rotation.y = 0.4 + t * 0.35;
+    camera.position.set(0, 9.5, 7.5); camera.lookAt(0, 1.3, 0);
+  } else if (id === 'oval8') {   // ovale 8 soupapes puis 2 bielles qui pompent
+    const L = 1.7 * ease(p / 0.35);
+    const theta = t * 9;
+    const py = p > 0.45 ? pistonY(theta) : 0;
+    const pis = add(makePiston(L, L > 0.85 ? 8 : 4)); pis.position.y = py - 0.6;
+    const rods = add(makeRods(L, p > 0.45)); if (p > 0.45) placeRods(rods, py - 0.6, theta); else rods.visible = false;
+    if (p > 0.45) { const crank = add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, L + 3, 32), steel)); crank.rotation.z = Math.PI / 2; crank.position.y = -2.8; }
+    const k = ease((p - 0.4) / 0.4);
+    camera.position.set(Math.sin(0.5 - k * 0.3) * (11 + k * 5), 9 - k * 6.0, Math.cos(0.5 - k * 0.3) * (8 + k * 8)); camera.lookAt(0, k * -0.3 + 1.6, 0);
+  } else if (id === 'merge' || id === 'fail') { // 8 ronds -> 4 ovales qui pompent
+    const slow = id === 'fail' ? Math.max(0, 1 - p * 1.4) : 1;
+    const m = id === 'fail' ? 1 : ease((p - 0.25) / 0.35);
+    for (let gi = 0; gi < 4; gi++) {
+      const cx = (gi % 2 - 0.5) * 5.2, cz = (Math.floor(gi / 2) - 0.5) * 3.4;
+      const theta = (id === 'fail' ? 9 * 1.0 + t * 7 * slow : t * 7) + gi * Math.PI / 2;
+      const py = pistonY(theta) - 0.6;
+      if (m < 1) {
+        for (const s of [-1, 1]) { const a = add(makePiston(0, 4)); a.position.set(cx + s * (1.25 - 0.25 * m), py, cz); }
+      } else { const o = add(makePiston(2.0, 8)); o.position.set(cx, py, cz); }
+    }
+    const k = id === 'fail' ? 1 : ease(p);
+    camera.position.set(-2 + 2 * k, 24 - 2 * k, 31 - 2 * k); camera.lookAt(0, 0.6, 0);
+  } else if (id === 'hero') {    // gros plan heroique ovale + bielles
+    const theta = t * 3.2; const py = pistonY(theta) - 0.6;
+    const pis = add(makePiston(1.7, 8)); pis.position.y = py;
+    const rods = add(makeRods(1.7, true)); placeRods(rods, py, theta);
+    const crank = add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 4.7, 32), steel)); crank.rotation.z = Math.PI / 2; crank.position.y = -2.8;
+    const a = 0.9 + t * 0.35; camera.position.set(Math.sin(a) * 15, 2.5 + p * 1.5, Math.cos(a) * 15); camera.lookAt(0, 1.1, 0);
+  }
+  renderer.render(scene, camera);
+  return true;
+};
+window.ready = true;
+</script></body></html>
