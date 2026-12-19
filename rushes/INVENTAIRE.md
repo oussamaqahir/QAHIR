@@ -41,3 +41,6 @@
 | corniche/video_IMG_3526.mov | 11 s |
 | corniche/video_IMG_3530.mp4 | 34 s |
 | corniche/video_IMG_3534.mp4 | 6 s |
+| corniche/video_route_1.mov | 15 s, POV de nuit sur route éclairée par les phares (1080p) |
+| corniche/video_route_2.mp4 | 85 s, selfie cam en roulant, ciel bleu, toi en veste blanche et noire |
+| corniche/video_route_3.mp4 | 34 s, départ du parking souterrain, tu montes sur la moto (vue de face) |
