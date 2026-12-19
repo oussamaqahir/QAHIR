@@ -23,3 +23,21 @@
 | photos/trail_nuit_parking_feux_face.jpg | Trail de nuit de face | |
 | photos/trail_mur_pierre.jpg | Trail devant un mur en pierre | |
 | photos/ducati_multistrada_v4_x2.jpg | Deux Multistrada V4 | |
+
+## Domaine de la Corniche (prochaine vidéo : coin sympa à 40 min de Paris, balade moto + café en terrasse panoramique)
+
+| Fichier | Contenu |
+|---|---|
+| corniche/photo_01.jpg, photo_02.jpg | Trail noir/or et Hornet sur le parking |
+| corniche/photo_03.jpg | Jardin, vue sur la Seine |
+| corniche/photo_04.jpg | Bar intérieur |
+| corniche/photo_05.jpg | Véranda panoramique avec clients (de dos) |
+| corniche/photo_06.jpg, photo_07.jpg | Grande terrasse, lanternes allumées, Seine |
+| corniche/photo_08.jpg | Lanterne et méandre de la Seine au crépuscule |
+| corniche/photo_09.jpg | Vue depuis la véranda, pied posé |
+| corniche/photo_10.jpg | Vue de jour, balcon rouge (photo à l'origine à vérifier) |
+| corniche/photo_11.jpg | Façade et mur « Domaine de la Corniche » (photo à l'origine à vérifier) |
+| corniche/video_IMG_3522.mp4 | 15 s |
+| corniche/video_IMG_3526.mov | 11 s |
+| corniche/video_IMG_3530.mp4 | 34 s |
+| corniche/video_IMG_3534.mp4 | 6 s |
